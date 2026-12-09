@@ -170,6 +170,10 @@ def main():
     rep["exact_ottoman_overlap_train_test"] = int(parts["test"]["ottoman"].isin(set(parts["train"]["ottoman"])).sum())
 
     for k, v in parts.items():
+        v = v.copy()
+        m = v["ottoman"].map(lambda s: bucket("np" + s) < 500)
+        for c in ("ottoman", "turkish"):
+            v.loc[m, c] = v.loc[m, c].str.replace(r"\.$", "", regex=True)
         path = os.path.join(args.data_out, f"{k}.jsonl")
         v.to_json(path, orient="records", lines=True, force_ascii=False)
         print(f"[i] {k:12s} {len(v):>9,} rows -> {path}")
